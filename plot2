@@ -1,0 +1,64 @@
+Scatter Plot using ggplot2 in R 
+
+# Install and load ggplot2
+install.packages("ggplot2")
+library(ggplot2)
+
+# Create dataset
+data <- data.frame(
+    Weight = c(55, 60, 65, 70, 75,
+               50, 58, 63, 68, 72),
+
+    Height = c(160, 165, 170, 175, 180,
+               155, 158, 162, 168, 172),
+
+    Gender = c("Female", "Female", "Female",
+               "Female", "Female", "Male",
+               "Male", "Male", "Male", "Male")
+)
+
+# Create scatter plot
+ggplot(data, aes(x = Weight,
+                 y = Height,
+                 color = Gender)) +
+
+    # Add scatter plot points
+    geom_point(size = 3) +
+
+    # Add trend line for each gender
+    geom_smooth(method = "lm",
+                se = FALSE) +
+
+    # Add title and axis labels
+    labs(
+        title = "Relationship between Weight and Height",
+        x = "Weight (kg)",
+        y = "Height (cm)",
+        color = "Gender"
+    ) +
+
+    # Customize plot theme
+    theme_minimal()
+
+# Save the plot
+ggsave("Weight_Height_Scatterplot.png",
+       width = 8,
+       height = 6,
+       dpi = 300)
+```
+
+### Explanation
+
+1. `ggplot()` – Initializes the graph.
+2. `aes()` – Specifies x-axis, y-axis and point colors.
+3. `geom_point()` – Creates scatter plot points.
+4. `geom_smooth()` – Adds trend lines.
+5. `method = "lm"` – Fits a linear regression line.
+6. `se = FALSE` – Removes confidence interval shading.
+7. `labs()` – Adds title and axis labels.
+8. `theme_minimal()` – Gives a clean appearance.
+9. `ggsave()` – Saves the graph as an image.
+
+### Result
+
+A scatter plot was created to visualize the relationship between weight and height. Points were colored according to gender, separate linear trend lines were added for each gender, and the plot was saved as a PNG image.
