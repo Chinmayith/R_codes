@@ -1,0 +1,48 @@
+```bash
+# Step 1: Login to GitHub (only if not already logged in)
+gh auth login
+
+# Step 2: Fork the original repository
+gh repo fork biowizz/exam --clone=false
+
+# Step 3: Clone your forked repository
+gh repo clone Chinmayith/exam
+
+# Step 4: Enter the repository
+cd exam
+
+# Step 5: Create a new branch
+git switch -c add-student-name
+
+# Step 6: Locate the student_name.txt file
+if [ -f "Exam/student_name.txt" ]; then
+    FILE="Exam/student_name.txt"
+elif [ -f "student_name.txt" ]; then
+    FILE="student_name.txt"
+else
+    echo "student_name.txt file not found"
+    exit 1
+fi
+
+# Step 7: Add your full name
+grep -qxF "Chinmayi M S" "$FILE" || echo "Chinmayi M S" >> "$FILE"
+
+# Step 8: Check changes
+git status
+
+# Step 9: Stage the file
+git add "$FILE"
+
+# Step 10: Commit changes
+git commit -m "Added student name"
+
+# Step 11: Push to your GitHub fork
+git push -u origin add-student-name
+
+# Step 12: Create Pull Request
+gh pr create --repo biowizz/exam \
+  --base main \
+  --head Chinmayith:add-student-name \
+  --title "Add student name" \
+  --body "Added Chinmayi M S to student_name.txt"
+```
