@@ -1,0 +1,28 @@
+```powershell
+mkdir git-sessional
+cd git-sessional
+
+git init
+
+"Systems Biology Practical Notes" | Out-File exam.txt
+
+git status
+
+git add exam.txt
+
+git commit -m "Initial commit: added notes.txt"
+
+git branch feature-update
+
+git switch feature-update
+
+"Updated content in feature branch" | Add-Content exam.txt
+
+git status
+
+git add exam.txt
+
+git commit -m "Updated notes in feature branch"
+
+git branch
+```
