@@ -1,0 +1,83 @@
+### R Program
+
+```r
+# Load packages
+library(limma)
+library(pheatmap)
+
+# Read microarray data
+data <- read.csv("microarray_data.csv",
+                 row.names = 1,
+                 check.names = FALSE)
+
+# Define groups
+group <- factor(c("Control", "Control", "Control",
+                  "Disease", "Disease", "Disease"))
+
+# Create design matrix
+design <- model.matrix(~0 + group)
+colnames(design) <- levels(group)
+
+# Fit linear model
+fit <- lmFit(data, design)
+
+# Create contrast matrix
+contrast <- makeContrasts(
+    Disease-Control,
+    levels = design
+)
+
+# Differential expression analysis
+fit2 <- contrasts.fit(fit, contrast)
+fit2 <- eBayes(fit2)
+
+# Obtain top 50 differentially expressed genes
+top50 <- topTable(
+    fit2,
+    number = 50,
+    adjust.method = "BH"
+)
+
+# Save top 50 genes
+write.csv(top50, "Top50_DEGs.csv")
+
+# Extract expression values of top 50 genes
+gene_data <- data[rownames(top50), ]
+
+# Scale the expression data
+gene_data_scaled <- t(scale(t(gene_data)))
+
+# A. Hierarchical clustering
+pheatmap(
+    gene_data_scaled,
+    clustering_method = "complete",
+    clustering_distance_rows = "euclidean",
+    clustering_distance_cols = "euclidean",
+    main = "Hierarchical Clustering of Top 50 DEGs"
+)
+
+# B. K-means clustering
+set.seed(123)
+
+kmeans_result <- kmeans(
+    gene_data_scaled,
+    centers = 3,
+    nstart = 25
+)
+
+# Visualize K-means clusters
+pheatmap(
+    gene_data_scaled,
+    cluster_rows = FALSE,
+    cluster_cols = FALSE,
+    annotation_row = data.frame(
+        Cluster = factor(kmeans_result$cluster),
+        row.names = rownames(gene_data_scaled)
+    ),
+    main = "K-means Clustering of Top 50 DEGs"
+)
+```
+
+### Result
+
+The top 50 differentially expressed genes were identified using limma. Hierarchical clustering and K-means clustering were performed to group genes based on their expression similarity.
