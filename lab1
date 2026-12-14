@@ -1,0 +1,111 @@
+
+### A. Differential Gene Expression Analysis using edgeR
+
+```r
+# Install and load packages
+if (!requireNamespace("BiocManager", quietly = TRUE))
+    install
+.packages("BiocManager")
+
+BiocManager::install("edgeR")
+library(edgeR)
+
+# Read raw count matrix
+counts <- read.csv("count_matrix.csv",
+                   row.names = 1,
+                   check.names = FALSE)
+
+# Define sample groups
+group <- factor(c("Control", "Control", "Control",
+                  "Disease", "Disease", "Disease"))
+
+# Create DGEList object
+y <- DGEList(counts = counts, group = group)
+
+# Filter lowly expressed genes
+keep <- filterByExpr(y)
+y <- y[keep, , keep.lib.sizes = FALSE]
+
+# Normalize data
+y <- calcNormFactors(y)
+
+# Create design matrix
+design <- model.matrix(~group)
+
+# Estimate dispersion
+y <- estimateDisp(y, design)
+
+# Fit statistical model
+fit <- glmQLFit(y, design)
+
+# Perform differential expression analysis
+qlf <- glmQLFTest(fit, coef = 2)
+
+# Obtain results
+results <- topTags(qlf, n = Inf)$table
+
+# Filter significant DEGs
+DEGs <- results[
+    results$FDR <= 0.05 &
+    abs(results$logFC) >= 2,
+]
+
+# Count significant genes
+nrow(DEGs)
+
+# Save DEG results
+write.csv(DEGs, "DEGs.csv")
+```
+
+### B. Pathway Enrichment Analysis using clusterProfiler
+
+```r
+# Install and load packages
+BiocManager::install("clusterProfiler")
+BiocManager::install("org.Hs.eg.db")
+
+library(clusterProfiler)
+library(org.Hs.eg.db)
+
+# Extract gene symbols
+gene_symbols <- rownames(DEGs)
+
+# Convert gene symbols into Entrez IDs
+gene_ids <- bitr(
+    gene_symbols,
+    fromType = "SYMBOL",
+    toType = "ENTREZID",
+    OrgDb = org.Hs.eg.db
+)
+
+# Perform KEGG pathway enrichment
+kegg_result <- enrichKEGG(
+    gene = gene_ids$ENTREZID,
+    organism = "hsa",
+    pvalueCutoff = 0.05
+)
+
+# Display top five pathways
+head(as.data.frame(kegg_result), 5)
+
+# Create bar plot
+barplot(
+    kegg_result,
+    showCategory = 5,
+    title = "Top 5 Enriched KEGG Pathways"
+)
+
+# Save bar plot
+png("Top5_Pathways.png",
+    width = 1200,
+    height = 800)
+
+barplot(
+    kegg_result,
+    showCategory = 5,
+    title = "Top 5 Enriched KEGG Pathways"
+)
+
+dev.off()
+```
+
